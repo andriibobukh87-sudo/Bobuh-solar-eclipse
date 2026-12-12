@@ -1,0 +1,1666 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eclipse Simulator</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #080d18;
+    color: #e8edf7;
+    min-height: 100vh;
+}
+
+.app {
+    max-width: 1600px;
+    margin: auto;
+    padding: 25px 35px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 25px;
+    border-bottom: 1px solid #253149;
+    margin-bottom: 30px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.logo-icon {
+    font-size: 42px;
+    color: #f5bd55;
+}
+
+.logo h1 {
+    font-size: 22px;
+    letter-spacing: 3px;
+    color: #f5bd55;
+}
+
+.logo p {
+    color: #8795ad;
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+.header-label {
+    color: #8394b2;
+    font-size: 11px;
+    letter-spacing: 3px;
+    border: 1px solid #34435e;
+    padding: 10px 16px;
+    border-radius: 5px;
+}
+
+.main-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 25px;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.section-header h2 {
+    font-size: 21px;
+    font-weight: 500;
+}
+
+.section-header p {
+    color: #8795ad;
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+.status {
+    color: #8db9a4;
+    font-size: 10px;
+    letter-spacing: 2px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    background: #70c69b;
+    border-radius: 50%;
+}
+
+.simulation-container {
+    position: relative;
+    height: 550px;
+    background: radial-gradient(
+        ellipse at center,
+        #17243b 0%,
+        #0b1426 55%,
+        #080d18 100%
+    );
+    border: 1px solid #263651;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+#simulationCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* Панель керування */
+
+.controls {
+    background: #111b2d;
+    border: 1px solid #263651;
+    border-radius: 9px;
+    padding: 20px;
+    margin-top: 15px;
+}
+
+.controls h3 {
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 18px;
+}
+
+.control-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.control-button {
+    padding: 11px 17px;
+    border: 1px solid #405675;
+    border-radius: 6px;
+    background: #1c2c46;
+    color: #e8edf7;
+    cursor: pointer;
+    font-size: 12px;
+    transition: 0.2s;
+}
+
+.control-button:hover {
+    background: #2a4163;
+}
+
+.control-button.play {
+    background: #b98535;
+    border-color: #d5a34d;
+    color: #111827;
+    font-weight: bold;
+}
+
+.control-button.eclipse {
+    background: #714c82;
+    border-color: #a77ac0;
+}
+
+.control-button.eclipse:hover {
+    background: #895f9e;
+}
+
+.slider-group {
+    margin-top: 15px;
+}
+
+.slider-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    color: #aebbd0;
+    font-size: 12px;
+}
+
+input[type="range"] {
+    width: 100%;
+    accent-color: #e4ad4f;
+    cursor: pointer;
+}
+
+.shadow-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #c2cee0;
+    font-size: 13px;
+    cursor: pointer;
+    margin-top: 20px;
+}
+
+.shadow-toggle input {
+    width: 17px;
+    height: 17px;
+    accent-color: #d5a34d;
+    cursor: pointer;
+}
+
+.shadow-legend {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-top: 17px;
+    padding-top: 14px;
+    border-top: 1px solid #293951;
+    font-size: 11px;
+    color: #aebbd0;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.legend-color {
+    width: 17px;
+    height: 10px;
+    border-radius: 3px;
+}
+
+.penumbra-color {
+    background: rgba(130, 160, 200, 0.4);
+}
+
+.umbra-color {
+    background: rgba(0, 0, 12, 0.85);
+}
+
+.control-info {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 18px;
+    padding-top: 15px;
+    border-top: 1px solid #293951;
+    color: #8795ad;
+    font-size: 11px;
+    flex-wrap: wrap;
+}
+
+.bottom-info {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: #75849d;
+    font-size: 10px;
+    letter-spacing: 1px;
+    padding: 17px 5px;
+}
+
+/* Бічна панель */
+
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.info-card,
+.about-card {
+    background: #111b2d;
+    border: 1px solid #263651;
+    border-radius: 9px;
+    padding: 22px;
+}
+
+.card-icon {
+    font-size: 32px;
+    margin-bottom: 15px;
+}
+
+.info-card h3,
+.about-card h3 {
+    font-size: 16px;
+    font-weight: 500;
+    margin-bottom: 12px;
+}
+
+.info-card p,
+.about-card p {
+    color: #9aa9c1;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.card-label {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: #d4a957;
+    margin-top: 20px;
+}
+
+.about-card {
+    margin-top: auto;
+    background: #17243a;
+}
+
+.version {
+    color: #75849d;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    margin-top: 20px;
+}
+
+/* Інформація про затемнення */
+
+.eclipse-info {
+    background: #1a263c;
+    border: 1px solid #66517b;
+    border-radius: 9px;
+    padding: 20px;
+    margin-top: 18px;
+}
+
+.eclipse-info h3 {
+    color: #d8b5f0;
+    font-size: 15px;
+    margin-bottom: 10px;
+}
+
+.eclipse-info p {
+    color: #aebbd0;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.eclipse-type {
+    color: #e3bd77;
+    font-weight: bold;
+    margin-top: 12px;
+    font-size: 12px;
+}
+
+.footer {
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid #253149;
+    margin-top: 30px;
+    padding-top: 20px;
+    color: #75849d;
+    font-size: 11px;
+}
+
+@media (max-width: 900px) {
+    .main-content {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .about-card {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 600px) {
+    .app {
+        padding: 15px;
+    }
+
+    .header-label {
+        display: none;
+    }
+
+    .logo h1 {
+        font-size: 17px;
+    }
+
+    .logo p {
+        font-size: 11px;
+    }
+
+    .simulation-container {
+        height: 400px;
+    }
+
+    .sidebar {
+        grid-template-columns: 1fr;
+    }
+
+    .about-card {
+        grid-column: auto;
+    }
+
+    .bottom-info,
+    .footer {
+        flex-wrap: wrap;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header class="header">
+
+    <div class="logo">
+        <span class="logo-icon">☀</span>
+
+        <div>
+            <h1>ECLIPSE SIMULATOR</h1>
+            <p>Інтерактивна модель сонячних та місячних затемнень</p>
+        </div>
+    </div>
+
+    <div class="header-label">ASTRONOMY LAB</div>
+
+</header>
+
+<main class="main-content">
+
+<section class="simulation-section">
+
+    <div class="section-header">
+
+        <div>
+            <h2>Космічна лабораторія</h2>
+            <p>Досліджуйте рух небесних тіл</p>
+        </div>
+
+        <div class="status">
+            <span class="status-dot"></span>
+            СИМУЛЯЦІЯ
+        </div>
+
+    </div>
+
+    <div class="simulation-container">
+        <canvas id="simulationCanvas"></canvas>
+    </div>
+
+    <!-- Керування -->
+
+    <div class="controls">
+
+        <h3>Керування рухом Місяця</h3>
+
+        <div class="control-row">
+
+            <button class="control-button play" id="playButton">
+                ▶ Play
+            </button>
+
+            <button class="control-button" id="pauseButton">
+                ❚❚ Pause
+            </button>
+
+            <button class="control-button" id="resetButton">
+                ↺ Скинути
+            </button>
+
+        </div>
+
+        <div class="control-row">
+
+            <button class="control-button eclipse" id="eclipseButton">
+                🌑 Сонячне затемнення
+            </button>
+
+            <button class="control-button" id="normalButton">
+                Звичайне положення
+            </button>
+
+        </div>
+
+        <div class="slider-group">
+
+            <div class="slider-header">
+                <span>Положення Місяця на орбіті</span>
+                <span id="angleValue">0°</span>
+            </div>
+
+            <input
+                type="range"
+                id="angleSlider"
+                min="0"
+                max="359"
+                value="0"
+            >
+
+        </div>
+
+        <div class="slider-group">
+
+            <div class="slider-header">
+                <span>Швидкість руху</span>
+                <span id="speedValue">1.0x</span>
+            </div>
+
+            <input
+                type="range"
+                id="speedSlider"
+                min="0.1"
+                max="3"
+                step="0.1"
+                value="1"
+            >
+
+        </div>
+
+        <label class="shadow-toggle">
+            <input type="checkbox" id="shadowToggle" checked>
+            Показувати тіні небесних тіл
+        </label>
+
+        <div class="shadow-legend">
+
+            <div class="legend-item">
+                <span class="legend-color penumbra-color"></span>
+                Напівтінь
+            </div>
+
+            <div class="legend-item">
+                <span class="legend-color umbra-color"></span>
+                Повна тінь
+            </div>
+
+        </div>
+
+        <div class="control-info">
+            <span id="motionStatus">СТАН: ЗУПИНЕНО</span>
+            <span>НАПРЯМОК: ЗА ГОДИННИКОВОЮ</span>
+        </div>
+
+    </div>
+
+    <!-- Пояснення затемнення -->
+
+    <div class="eclipse-info">
+
+        <h3>Сонячне затемнення</h3>
+
+        <p id="eclipseDescription">
+            Перемістіть Місяць між Сонцем і Землею,
+            щоб побачити, як його тінь потрапляє на Землю.
+        </p>
+
+        <div class="eclipse-type" id="eclipseType">
+            СТАН: ЗВИЧАЙНЕ ПОЛОЖЕННЯ
+        </div>
+
+    </div>
+
+    <div class="bottom-info">
+        <span>МОДЕЛЬ: 2D</span>
+        <span>МАСШТАБ: СХЕМАТИЧНИЙ</span>
+        <span>РЕЖИМ: СОНЯЧНЕ ЗАТЕМНЕННЯ</span>
+    </div>
+
+</section>
+
+<aside class="sidebar">
+
+    <div class="info-card">
+
+        <div class="card-icon">🌞</div>
+
+        <h3>Сонячне затемнення</h3>
+
+        <p>
+            Відбувається, коли Місяць проходить
+            між Сонцем і Землею та закриває
+            частину сонячного диска.
+        </p>
+
+        <div class="card-label">SUN · MOON · EARTH</div>
+
+    </div>
+
+    <div class="info-card">
+
+        <div class="card-icon">🌕</div>
+
+        <h3>Місячне затемнення</h3>
+
+        <p>
+            Відбувається, коли Земля опиняється
+            між Сонцем і Місяцем, а її тінь
+            потрапляє на Місяць.
+        </p>
+
+        <div class="card-label">SUN · EARTH · MOON</div>
+
+    </div>
+
+    <div class="about-card">
+
+        <h3>Про симулятор</h3>
+
+        <p>
+            Навчальна модель для дослідження
+            астрономічних явищ, руху небесних тіл
+            та утворення тіней.
+        </p>
+
+        <div class="version">PROJECT VERSION 1.0</div>
+
+    </div>
+
+</aside>
+
+</main>
+
+<footer class="footer">
+    <span>ECLIPSE SIMULATOR</span>
+    <span>Навчальний IT-проєкт</span>
+    <span>2026</span>
+</footer>
+
+</div>
+
+<script>
+
+// =====================================
+// 1. ОТРИМАННЯ ЕЛЕМЕНТІВ
+// =====================================
+
+const canvas = document.getElementById("simulationCanvas");
+const ctx = canvas.getContext("2d");
+
+const angleSlider = document.getElementById("angleSlider");
+const speedSlider = document.getElementById("speedSlider");
+
+const angleValue = document.getElementById("angleValue");
+const speedValue = document.getElementById("speedValue");
+
+const motionStatus = document.getElementById("motionStatus");
+
+const shadowToggle = document.getElementById("shadowToggle");
+
+const eclipseDescription =
+    document.getElementById("eclipseDescription");
+
+const eclipseType =
+    document.getElementById("eclipseType");
+
+let stars = [];
+
+let angle = 0;
+let speed = 1;
+
+let isPlaying = false;
+let animationId = null;
+let lastTime = 0;
+
+// =====================================
+// 2. СТВОРЕННЯ ЗІРОК
+// =====================================
+
+function createStars() {
+
+    stars = [];
+
+    for (let i = 0; i < 130; i++) {
+
+        stars.push({
+
+            x: Math.random() * canvas.clientWidth,
+            y: Math.random() * canvas.clientHeight,
+
+            radius: Math.random() * 1.5 + 0.3,
+
+            alpha: Math.random() * 0.7 + 0.3
+
+        });
+
+    }
+
+}
+
+// =====================================
+// 3. МАЛЮВАННЯ ЗІРОК
+// =====================================
+
+function drawStars() {
+
+    for (const star of stars) {
+
+        ctx.beginPath();
+
+        ctx.arc(
+            star.x,
+            star.y,
+            star.radius,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.fillStyle =
+            `rgba(220, 230, 255, ${star.alpha})`;
+
+        ctx.fill();
+
+    }
+
+}
+
+// =====================================
+// 4. МАЛЮВАННЯ СОНЦЯ
+// =====================================
+
+function drawSun(x, y, radius) {
+
+    const glow = ctx.createRadialGradient(
+        x, y, radius * 0.5,
+        x, y, radius * 2.5
+    );
+
+    glow.addColorStop(0, "rgba(255, 190, 70, 0.35)");
+    glow.addColorStop(0.5, "rgba(255, 150, 40, 0.12)");
+    glow.addColorStop(1, "rgba(255, 150, 40, 0)");
+
+    ctx.beginPath();
+    ctx.arc(x, y, radius * 2.5, 0, Math.PI * 2);
+    ctx.fillStyle = glow;
+    ctx.fill();
+
+    const gradient = ctx.createRadialGradient(
+        x - radius * 0.35,
+        y - radius * 0.35,
+        radius * 0.1,
+        x,
+        y,
+        radius
+    );
+
+    gradient.addColorStop(0, "#fff8c9");
+    gradient.addColorStop(0.35, "#ffdf79");
+    gradient.addColorStop(0.7, "#ffae32");
+    gradient.addColorStop(1, "#e96a18");
+
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fillStyle = gradient;
+    ctx.fill();
+
+    ctx.strokeStyle = "rgba(255, 225, 140, 0.5)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+}
+
+// =====================================
+// 5. РОЗРАХУНОК ПРОЄКЦІЇ ТІНІ МІСЯЦЯ
+// =====================================
+
+function calculateEclipse(sunX, earthX, earthY, moonX, moonY, earthRadius) {
+
+    // Місяць повинен знаходитися між Сонцем і Землею
+
+    if (moonX <= sunX || moonX >= earthX) {
+        return null;
+    }
+
+    // Знаходимо напрямок променя
+    // від центра Сонця через центр Місяця
+
+    const distance = moonX - sunX;
+
+    if (distance <= 0) {
+        return null;
+    }
+
+    const t = (earthX - moonX) / distance;
+
+    // Продовжуємо промінь до площини Землі
+
+    const shadowY = moonY + (moonY - earthY) * t;
+
+    // Відстань від центра Землі до осі тіні
+
+    const offset = Math.abs(shadowY - earthY);
+
+    // Якщо вісь тіні далеко від Землі,
+    // затемнення не відбувається
+
+    if (offset > earthRadius * 1.25) {
+        return null;
+    }
+
+    // Область потрапляння тіні на освітлений бік Землі
+
+    const shadowX = earthX - earthRadius * 0.65;
+
+    let type;
+
+    if (offset < earthRadius * 0.25) {
+        type = "central";
+    } else {
+        type = "partial";
+    }
+
+    return {
+        x: shadowX,
+        y: shadowY,
+        offset: offset,
+        type: type
+    };
+
+}
+
+// =====================================
+// 6. МАЛЮВАННЯ СОНЯЧНОЇ ТІНІ НА ЗЕМЛІ
+// =====================================
+
+function drawEclipseShadow(x, y, radius, eclipse) {
+
+    if (!eclipse) {
+        return;
+    }
+
+    ctx.save();
+
+    // Обмежуємо тінь поверхнею Землі
+
+    ctx.beginPath();
+
+    ctx.arc(
+        x,
+        y,
+        radius,
+        0,
+        Math.PI * 2
+    );
+
+    ctx.clip();
+
+    const px = eclipse.x;
+    const py = eclipse.y;
+
+    // Напівтінь
+
+    const penumbraRadius = radius * 0.43;
+
+    const penumbra = ctx.createRadialGradient(
+        px,
+        py,
+        radius * 0.05,
+        px,
+        py,
+        penumbraRadius
+    );
+
+    penumbra.addColorStop(
+        0,
+        "rgba(0, 0, 15, 0.78)"
+    );
+
+    penumbra.addColorStop(
+        0.5,
+        "rgba(0, 0, 20, 0.48)"
+    );
+
+    penumbra.addColorStop(
+        1,
+        "rgba(0, 0, 20, 0)"
+    );
+
+    ctx.fillStyle = penumbra;
+
+    ctx.beginPath();
+
+    ctx.arc(
+        px,
+        py,
+        penumbraRadius,
+        0,
+        Math.PI * 2
+    );
+
+    ctx.fill();
+
+    // Повна тінь
+
+    const umbraRadius = radius * 0.19;
+
+    const umbra = ctx.createRadialGradient(
+        px,
+        py,
+        1,
+        px,
+        py,
+        umbraRadius
+    );
+
+    umbra.addColorStop(
+        0,
+        "rgba(0, 0, 5, 0.98)"
+    );
+
+    umbra.addColorStop(
+        0.7,
+        "rgba(0, 0, 10, 0.9)"
+    );
+
+    umbra.addColorStop(
+        1,
+        "rgba(0, 0, 15, 0.55)"
+    );
+
+    ctx.fillStyle = umbra;
+
+    ctx.beginPath();
+
+    ctx.arc(
+        px,
+        py,
+        umbraRadius,
+        0,
+        Math.PI * 2
+    );
+
+    ctx.fill();
+
+    ctx.restore();
+
+}
+
+// =====================================
+// 7. МАЛЮВАННЯ ЗЕМЛІ
+// =====================================
+
+function drawEarth(x, y, radius, eclipse) {
+
+    ctx.save();
+
+    // Атмосфера
+
+    const atmosphere = ctx.createRadialGradient(
+        x, y, radius * 0.8,
+        x, y, radius * 1.35
+    );
+
+    atmosphere.addColorStop(0, "rgba(40, 130, 255, 0)");
+    atmosphere.addColorStop(0.75, "rgba(45, 140, 255, 0.15)");
+    atmosphere.addColorStop(1, "rgba(45, 140, 255, 0)");
+
+    ctx.beginPath();
+    ctx.arc(x, y, radius * 1.35, 0, Math.PI * 2);
+    ctx.fillStyle = atmosphere;
+    ctx.fill();
+
+    // Обрізаємо малювання по колу
+
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.clip();
+
+    // Океан
+
+    const ocean = ctx.createRadialGradient(
+        x - radius * 0.4,
+        y - radius * 0.4,
+        radius * 0.1,
+        x,
+        y,
+        radius * 1.2
+    );
+
+    ocean.addColorStop(0, "#4da9df");
+    ocean.addColorStop(0.5, "#1265a5");
+    ocean.addColorStop(1, "#061d49");
+
+    ctx.fillStyle = ocean;
+
+    ctx.fillRect(
+        x - radius,
+        y - radius,
+        radius * 2,
+        radius * 2
+    );
+
+    // Північна Америка
+
+    ctx.fillStyle = "#4d9b62";
+
+    ctx.beginPath();
+    ctx.moveTo(x - radius * 0.85, y - radius * 0.55);
+    ctx.lineTo(x - radius * 0.55, y - radius * 0.85);
+    ctx.lineTo(x - radius * 0.12, y - radius * 0.72);
+    ctx.lineTo(x + radius * 0.02, y - radius * 0.43);
+    ctx.lineTo(x - radius * 0.3, y - radius * 0.15);
+    ctx.lineTo(x - radius * 0.55, y - radius * 0.25);
+    ctx.closePath();
+    ctx.fill();
+
+    // Південна Америка
+
+    ctx.beginPath();
+    ctx.moveTo(x - radius * 0.28, y - radius * 0.05);
+    ctx.lineTo(x + radius * 0.05, y + radius * 0.05);
+    ctx.lineTo(x + radius * 0.12, y + radius * 0.45);
+    ctx.lineTo(x - radius * 0.08, y + radius * 0.95);
+    ctx.lineTo(x - radius * 0.3, y + radius * 0.45);
+    ctx.closePath();
+    ctx.fill();
+
+    // Європа
+
+    ctx.fillStyle = "#72a65b";
+
+    ctx.beginPath();
+    ctx.moveTo(x + radius * 0.12, y - radius * 0.52);
+    ctx.lineTo(x + radius * 0.45, y - radius * 0.65);
+    ctx.lineTo(x + radius * 0.7, y - radius * 0.4);
+    ctx.lineTo(x + radius * 0.5, y - radius * 0.12);
+    ctx.lineTo(x + radius * 0.28, y - radius * 0.2);
+    ctx.closePath();
+    ctx.fill();
+
+    // Африка
+
+    ctx.beginPath();
+    ctx.moveTo(x + radius * 0.2, y - radius * 0.08);
+    ctx.lineTo(x + radius * 0.55, y + radius * 0.02);
+    ctx.lineTo(x + radius * 0.45, y + radius * 0.6);
+    ctx.lineTo(x + radius * 0.22, y + radius * 0.75);
+    ctx.lineTo(x + radius * 0.08, y + radius * 0.25);
+    ctx.closePath();
+    ctx.fill();
+
+    // Азія
+
+    ctx.beginPath();
+    ctx.moveTo(x + radius * 0.4, y - radius * 0.65);
+    ctx.lineTo(x + radius * 0.95, y - radius * 0.5);
+    ctx.lineTo(x + radius * 0.95, y + radius * 0.05);
+    ctx.lineTo(x + radius * 0.62, y + radius * 0.12);
+    ctx.lineTo(x + radius * 0.5, y - radius * 0.12);
+    ctx.closePath();
+    ctx.fill();
+
+    // Нічна сторона Землі
+
+    const night = ctx.createLinearGradient(
+        x - radius,
+        y,
+        x + radius,
+        y
+    );
+
+    night.addColorStop(0, "rgba(0, 0, 0, 0)");
+    night.addColorStop(0.45, "rgba(0, 0, 20, 0.05)");
+    night.addColorStop(1, "rgba(0, 0, 15, 0.75)");
+
+    ctx.fillStyle = night;
+
+    ctx.fillRect(
+        x - radius,
+        y - radius,
+        radius * 2,
+        radius * 2
+    );
+
+    // Наносимо тінь Місяця на поверхню Землі
+
+    if (eclipse && shadowToggle.checked) {
+
+        drawEclipseShadow(
+            x,
+            y,
+            radius,
+            eclipse
+        );
+
+    }
+
+    ctx.restore();
+
+    // Контур Землі
+
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+
+    ctx.strokeStyle = "rgba(100, 180, 255, 0.8)";
+    ctx.lineWidth = 2;
+
+    ctx.stroke();
+
+}
+
+// =====================================
+// 8. МАЛЮВАННЯ МІСЯЦЯ
+// =====================================
+
+function drawMoon(x, y, radius) {
+
+    ctx.save();
+
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.clip();
+
+    const gradient = ctx.createRadialGradient(
+        x - radius * 0.35,
+        y - radius * 0.4,
+        radius * 0.1,
+        x,
+        y,
+        radius * 1.3
+    );
+
+    gradient.addColorStop(0, "#eeeeeb");
+    gradient.addColorStop(0.5, "#aeb3b9");
+    gradient.addColorStop(1, "#555e6b");
+
+    ctx.fillStyle = gradient;
+
+    ctx.fillRect(
+        x - radius,
+        y - radius,
+        radius * 2,
+        radius * 2
+    );
+
+    const craters = [
+        [-0.35, -0.35, 0.18],
+        [0.25, -0.4, 0.12],
+        [0.45, 0.05, 0.2],
+        [-0.3, 0.35, 0.13],
+        [0.05, 0.15, 0.1],
+        [-0.55, 0.05, 0.08],
+        [0.05, -0.05, 0.07]
+    ];
+
+    for (const crater of craters) {
+
+        const cx = x + crater[0] * radius;
+        const cy = y + crater[1] * radius;
+        const cr = crater[2] * radius;
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, cr, 0, Math.PI * 2);
+
+        ctx.fillStyle = "rgba(50, 55, 65, 0.3)";
+        ctx.fill();
+
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+    }
+
+    const shadow = ctx.createLinearGradient(
+        x - radius, y,
+        x + radius, y
+    );
+
+    shadow.addColorStop(0, "rgba(0, 0, 0, 0)");
+    shadow.addColorStop(0.5, "rgba(0, 0, 0, 0.1)");
+    shadow.addColorStop(1, "rgba(0, 0, 0, 0.7)");
+
+    ctx.fillStyle = shadow;
+
+    ctx.fillRect(
+        x - radius,
+        y - radius,
+        radius * 2,
+        radius * 2
+    );
+
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+
+    ctx.strokeStyle = "rgba(220, 225, 235, 0.6)";
+    ctx.lineWidth = 1.5;
+
+    ctx.stroke();
+
+}
+
+// =====================================
+// 9. МАЛЮВАННЯ ОРБІТИ
+// =====================================
+
+function drawOrbit(x, y, radius) {
+
+    ctx.save();
+
+    ctx.beginPath();
+
+    ctx.arc(
+        x,
+        y,
+        radius,
+        0,
+        Math.PI * 2
+    );
+
+    ctx.strokeStyle = "rgba(130, 160, 205, 0.55)";
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([7, 7]);
+
+    ctx.stroke();
+
+    ctx.setLineDash([]);
+
+    ctx.restore();
+
+}
+
+// =====================================
+// 10. РОЗРАХУНОК ПОЛОЖЕННЯ МІСЯЦЯ
+// =====================================
+
+function calculateMoonPosition(centerX, centerY, radius) {
+
+    const radians = angle * Math.PI / 180;
+
+    const x = centerX + radius * Math.cos(radians);
+    const y = centerY + radius * Math.sin(radians);
+
+    return { x, y };
+
+}
+
+// =====================================
+// 11. ПІДПИСИ
+// =====================================
+
+function drawLabel(text, x, y) {
+
+    ctx.save();
+
+    ctx.font = "bold 13px Arial";
+    ctx.textAlign = "center";
+
+    ctx.fillStyle = "#e5edf9";
+
+    ctx.shadowColor = "#000000";
+    ctx.shadowBlur = 8;
+
+    ctx.fillText(text, x, y);
+
+    ctx.restore();
+
+}
+
+// =====================================
+// 12. ОНОВЛЕННЯ ІНФОРМАЦІЇ ПРО ЗАТЕМНЕННЯ
+// =====================================
+
+function updateEclipseInfo(eclipse) {
+
+    if (!eclipse) {
+
+        eclipseDescription.textContent =
+            "Місяць не перебуває на лінії між Сонцем і Землею. " +
+            "Тінь Місяця не потрапляє на Землю.";
+
+        eclipseType.textContent =
+            "СТАН: СОНЯЧНОГО ЗАТЕМНЕННЯ НЕМАЄ";
+
+        return;
+
+    }
+
+    if (eclipse.type === "central") {
+
+        eclipseDescription.textContent =
+            "Місяць знаходиться майже на одній лінії із Сонцем і Землею. " +
+            "Вісь його тіні проходить близько до центра Землі.";
+
+        eclipseType.textContent =
+            "СТАН: ЦЕНТРАЛЬНЕ ПРОХОДЖЕННЯ ТІНІ";
+
+    } else {
+
+        eclipseDescription.textContent =
+            "Тінь Місяця потрапляє на Землю зі зміщенням від центра. " +
+            "Спостерігається часткове проходження тіні.";
+
+        eclipseType.textContent =
+            "СТАН: ЧАСТКОВЕ ПРОХОДЖЕННЯ ТІНІ";
+
+    }
+
+}
+
+// =====================================
+// 13. ГОЛОВНА ФУНКЦІЯ МАЛЮВАННЯ
+// =====================================
+
+function drawScene() {
+
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+
+    ctx.clearRect(0, 0, width, height);
+
+    drawStars();
+
+    const scale = Math.min(1, width / 700);
+
+    const centerY = height / 2;
+
+    const sunX = width * 0.14;
+    const earthX = width * 0.56;
+
+    const sunRadius = 58 * scale;
+    const earthRadius = 43 * scale;
+    const moonRadius = 23 * scale;
+
+    const orbitRadius = Math.min(
+        145 * scale,
+        width * 0.22
+    );
+
+    // Координати Місяця
+
+    const moonPosition = calculateMoonPosition(
+        earthX,
+        centerY,
+        orbitRadius
+    );
+
+    // Розрахунок сонячного затемнення
+
+    const eclipse = calculateEclipse(
+        sunX,
+        earthX,
+        centerY,
+        moonPosition.x,
+        moonPosition.y,
+        earthRadius
+    );
+
+    // Сонце
+
+    drawSun(
+        sunX,
+        centerY,
+        sunRadius
+    );
+
+    // Орбіта
+
+    drawOrbit(
+        earthX,
+        centerY,
+        orbitRadius
+    );
+
+    // Земля з тінню Місяця
+
+    drawEarth(
+        earthX,
+        centerY,
+        earthRadius,
+        eclipse
+    );
+
+    // Місяць
+
+    drawMoon(
+        moonPosition.x,
+        moonPosition.y,
+        moonRadius
+    );
+
+    // Підписи
+
+    drawLabel(
+        "СОНЦЕ",
+        sunX,
+        centerY + sunRadius + 28
+    );
+
+    drawLabel(
+        "ЗЕМЛЯ",
+        earthX,
+        centerY + earthRadius + 27
+    );
+
+    drawLabel(
+        "МІСЯЦЬ",
+        moonPosition.x,
+        moonPosition.y + moonRadius + 23
+    );
+
+    // Інформація про затемнення
+
+    updateEclipseInfo(
+        shadowToggle.checked ? eclipse : null
+    );
+
+}
+
+// =====================================
+// 14. ОНОВЛЕННЯ ПОВЗУНКІВ
+// =====================================
+
+function updateControls() {
+
+    angleSlider.value = Math.floor(angle);
+
+    angleValue.textContent =
+        Math.floor(angle) + "°";
+
+    speedValue.textContent =
+        speed.toFixed(1) + "x";
+
+}
+
+// =====================================
+// 15. АНІМАЦІЯ
+// =====================================
+
+function animate(currentTime) {
+
+    if (!isPlaying) {
+        return;
+    }
+
+    if (lastTime === 0) {
+        lastTime = currentTime;
+    }
+
+    const deltaTime = Math.min(
+        currentTime - lastTime,
+        50
+    );
+
+    lastTime = currentTime;
+
+    angle += deltaTime * 0.025 * speed;
+
+    angle %= 360;
+
+    updateControls();
+
+    drawScene();
+
+    animationId = requestAnimationFrame(animate);
+
+}
+
+// =====================================
+// 16. ЗАПУСК РУХУ
+// =====================================
+
+document.getElementById("playButton").addEventListener(
+    "click",
+    function() {
+
+        if (isPlaying) {
+            return;
+        }
+
+        isPlaying = true;
+        lastTime = 0;
+
+        motionStatus.textContent = "СТАН: РУХАЄТЬСЯ";
+
+        animationId = requestAnimationFrame(animate);
+
+    }
+);
+
+// =====================================
+// 17. ЗУПИНКА РУХУ
+// =====================================
+
+document.getElementById("pauseButton").addEventListener(
+    "click",
+    function() {
+
+        isPlaying = false;
+
+        cancelAnimationFrame(animationId);
+
+        motionStatus.textContent = "СТАН: ЗУПИНЕНО";
+
+    }
+);
+
+// =====================================
+// 18. СКИДАННЯ
+// =====================================
+
+document.getElementById("resetButton").addEventListener(
+    "click",
+    function() {
+
+        isPlaying = false;
+
+        cancelAnimationFrame(animationId);
+
+        angle = 0;
+
+        motionStatus.textContent = "СТАН: ЗУПИНЕНО";
+
+        updateControls();
+
+        drawScene();
+
+    }
+);
+
+// =====================================
+// 19. ПЕРЕМІЩЕННЯ МІСЯЦЯ ПОВЗУНКОМ
+// =====================================
+
+angleSlider.addEventListener(
+    "input",
+    function() {
+
+        angle = Number(angleSlider.value);
+
+        updateControls();
+
+        drawScene();
+
+    }
+);
+
+// =====================================
+// 20. ЗМІНА ШВИДКОСТІ
+// =====================================
+
+speedSlider.addEventListener(
+    "input",
+    function() {
+
+        speed = Number(speedSlider.value);
+
+        updateControls();
+
+    }
+);
+
+// =====================================
+// 21. РЕЖИМ СОНЯЧНОГО ЗАТЕМНЕННЯ
+// =====================================
+
+document.getElementById("eclipseButton").addEventListener(
+    "click",
+    function() {
+
+        isPlaying = false;
+
+        cancelAnimationFrame(animationId);
+
+        // 180 градусів: Місяць між Сонцем і Землею
+
+        angle = 180;
+
+        motionStatus.textContent =
+            "СТАН: СОНЯЧНЕ ЗАТЕМНЕННЯ";
+
+        updateControls();
+
+        drawScene();
+
+    }
+);
+
+// =====================================
+// 22. ЗВИЧАЙНЕ ПОЛОЖЕННЯ
+// =====================================
+
+document.getElementById("normalButton").addEventListener(
+    "click",
+    function() {
+
+        isPlaying = false;
+
+        cancelAnimationFrame(animationId);
+
+        angle = 0;
+
+        motionStatus.textContent =
+            "СТАН: ЗУПИНЕНО";
+
+        updateControls();
+
+        drawScene();
+
+    }
+);
+
+// =====================================
+// 23. ПЕРЕМИКАЧ ТІНЕЙ
+// =====================================
+
+shadowToggle.addEventListener(
+    "change",
+    function() {
+
+        drawScene();
+
+    }
+);
+
+// =====================================
+// 24. НАЛАШТУВАННЯ CANVAS
+// =====================================
+
+function resizeCanvas() {
+
+    const rect = canvas.getBoundingClientRect();
+
+    const pixelRatio = window.devicePixelRatio || 1;
+
+    canvas.width = rect.width * pixelRatio;
+
+    canvas.height = rect.height * pixelRatio;
+
+    ctx.setTransform(
+        pixelRatio,
+        0,
+        0,
+        pixelRatio,
+        0,
+        0
+    );
+
+    createStars();
+
+    drawScene();
+
+}
+
+// =====================================
+// 25. ЗАПУСК ПРОГРАМИ
+// =====================================
+
+window.addEventListener("resize", resizeCanvas);
+
+updateControls();
+
+resizeCanvas();
+
+</script>
+
+</body>
+</html>
